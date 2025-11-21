@@ -1,0 +1,733 @@
+<<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Lapor Masalah</title>
+<style>
+/* CSS Anda sebelumnya */
+body {background:#0d1117;color:white;font-family:Arial,sans-serif;margin:0;overflow-x:hidden;}
+.page {display:none;}
+.active {display:block;}
+#homePage{text-align:center;padding-top:120px;}
+#homePage h1{font-size:56px;}
+#homePage p{font-size:22px;}
+
+/* Tombol Utama (Masuk Sistem) */
+.go-btn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background: linear-gradient(135deg, #4da3ff, #2979ff); /* Gradien */
+    box-shadow: 0 4px 15px rgba(41, 121, 255, 0.4); /* Bayangan menarik */
+    padding:12px 20px;
+    border-radius:10px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    border:none;
+    font-size:16px;
+    transition: all 0.4s ease; /* Transisi lebih baik */
+    z-index:10;
+}
+.go-btn:hover{
+    background: linear-gradient(135deg, #78bdff, #4da3ff);
+    transform: translateY(-2px) scale(1.03); /* Sedikit naik dan lebih besar */
+    box-shadow: 0 6px 20px rgba(41, 121, 255, 0.6);
+}
+
+/* Tombol Kembali */
+.back-btn{
+    position:fixed;
+    bottom:20px;
+    left:20px;
+    background: rgba(120, 170, 255, 0.1); /* Latar belakang lebih biru transparan */
+    padding:10px 18px;
+    border-radius:10px;
+    border: 1px solid #78aaff; /* Batas yang lebih jelas */
+    color:#78aaff;
+    font-weight:bold;
+    cursor:pointer;
+    z-index:20;
+    display:none;
+    transition: all 0.4s ease; /* Transisi lebih baik */
+}
+.back-btn:hover{
+    background: rgba(120, 170, 255, 0.25); /* Lebih solid saat hover */
+    color: white;
+    transform: scale(1.05);
+}
+
+#bg{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;z-index:0;pointer-events:none;}
+.shape{position:absolute;border-radius:50%;opacity:0.18;filter:blur(4px);animation:float 12s infinite ease-in-out alternate;pointer-events:none;}
+.square{border-radius:12px;}
+@keyframes float{from{transform:translateY(0px) translateX(0px) rotate(0deg);}to{transform:translateY(-80px) translateX(60px) rotate(180deg);}}
+
+/* === HEADER, MENU, FORM, STYLE DLL === */
+header{background:rgba(255,255,255,0.05);padding:20px;text-align:center;font-size:32px;font-weight:bold;border-bottom:1px solid rgba(255,255,255,0.1);position:relative;z-index:2;}
+
+/* Kotak Menu (Tombol Navigasi di SystemPage) */
+.menu-box{
+    background: rgba(255,255,255,0.08);
+    padding: 18px 25px; /* Padding lebih lebar */
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    margin: 15px auto;
+    max-width: 700px;
+    cursor: pointer;
+    transition: all 0.4s ease; /* Transisi lebih baik */
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* Bayangan lembut */
+}
+.menu-box:hover{
+    transform: translateY(-6px) scale(1.01); /* Efek melayang yang lebih jelas */
+    background: rgba(120, 170, 255, 0.1); /* Latar belakang biru transparan */
+    border-color: #78aaff; /* Batas lebih menonjol */
+    box-shadow: 0 10px 20px rgba(41, 121, 255, 0.3);
+}
+
+.menu-title{font-size:24px;font-weight:bold;color:#78aaff;}
+.form-container{display:none;max-width:720px;margin:30px auto;background:rgba(255,255,255,0.08);padding:25px 30px;border-radius:16px;box-shadow:0 8px 25px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.15);position:relative;z-index:2;}
+.form-container h3{margin-bottom:20px;color:#78aaff;font-size:28px;font-weight:600;text-align:center;}
+.form-group{margin-bottom:18px;display:flex;flex-direction:column;}
+label{margin-bottom:6px;font-weight:500;font-size:16px;color:#c0c0c0;}
+input,textarea,select{padding:12px 14px;border-radius:10px;border:none;outline:none;font-size:16px;background:rgba(255,255,255,0.1);color:white;transition:all 0.2s ease;}
+textarea{resize:vertical;min-height:80px;}
+
+/* Tombol Submit di Form (Kirim & Login) */
+button{
+    width:100%;
+    padding:14px;
+    margin-top:15px; /* Jarak lebih besar dari input */
+    border:none;
+    border-radius:12px;
+    background: linear-gradient(135deg, #4da3ff, #2979ff);
+    font-weight:700; /* Lebih tebal */
+    font-size:18px;
+    color:white;
+    cursor:pointer;
+    transition:all 0.4s ease;
+    box-shadow: 0 4px 15px rgba(41, 121, 255, 0.4);
+}
+button:hover{
+    background: linear-gradient(135deg, #78bdff, #4da3ff);
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 0 6px 20px rgba(41, 121, 255, 0.6);
+}
+
+.riwayat-item{background:rgba(255,255,255,0.08);padding:15px;border-radius:12px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.15);}
+.file-gallery {margin-top:10px; display:flex; flex-wrap:wrap; gap:10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;}
+.file-gallery img, .file-gallery video {
+    max-width: 100px; 
+    max-height: 100px; 
+    border-radius: 8px; 
+    object-fit: cover;
+    cursor: zoom-in; /* Menambahkan kursor zoom-in */
+}
+
+#riwayatPage{padding:20px;max-width:900px;margin:20px auto;}
+#adminMenu{margin-top:15px;cursor:pointer;color:#ff5555;font-weight:bold;}
+
+/* NOTIFIKASI */
+#notify {
+    position: fixed;
+    top: 20px;
+    right: -300px; 
+    background: linear-gradient(90deg, #4da3ff, #2979ff); /* Notifikasi gradien */
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    z-index: 999;
+    transition: right 0.5s ease-in-out; 
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+}
+#notify.show {
+    right: 20px; 
+}
+
+/* MODAL ADMIN */
+#modalAdmin{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);justify-content:center;align-items:center;z-index:100;}
+#modalAdmin .modal-content{background:rgba(255,255,255,0.08);padding:25px 30px;border-radius:16px;max-width:400px;width:90%;text-align:center;}
+#modalAdmin input{width:100%;margin:8px 0;}
+
+/* MODAL MEDIA BARU */
+#mediaModal {
+    display: none;
+    position: fixed;
+    z-index: 200; 
+    padding-top: 60px;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.9);
+}
+
+#mediaModalContent {
+    margin: auto;
+    display: block;
+    width: 80%;
+    max-width: 700px;
+    max-height: 80vh; 
+    object-fit: contain;
+}
+
+/* Tombol Close */
+.close {
+    position: absolute;
+    top: 15px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    transition: 0.3s;
+    cursor: pointer;
+}
+.close:hover,
+.close:focus {
+    color: #bbb;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Tombol Tab Admin & Cetak */
+#adminPage button {
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+#adminPage button:hover {
+    opacity: 0.9;
+    transform: scale(1.05);
+}
+
+#btnPrintAdmin {
+    background: linear-gradient(135deg, #ff5555, #cc0000) !important;
+    box-shadow: 0 4px 10px rgba(255, 85, 85, 0.5);
+}
+#btnPrintAdmin:hover {
+    background: linear-gradient(135deg, #ff8888, #ff5555) !important;
+    box-shadow: 0 6px 15px rgba(255, 85, 85, 0.8);
+}
+
+/* Tombol Hapus di Admin */
+.riwayat-item button {
+    background: linear-gradient(135deg, #ff5555, #cc0000) !important;
+    color: white !important;
+    border: none !important;
+    padding: 8px 15px !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    margin-top: 8px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    width: auto !important; /* Agar tidak 100% lebar */
+}
+.riwayat-item button:hover {
+    background: linear-gradient(135deg, #ff8888, #ff5555) !important;
+    transform: scale(1.05);
+}
+
+@media print {
+    body {background:white;color:black;margin:0;padding:0;}
+    .go-btn, .back-btn, #bg, header, .menu-box, .form-container, #modalAdmin, #adminMenu, #adminPage button, #mediaModal {display:none !important;} 
+    .page { display: none; }
+    #adminPage { display: block !important; }
+    #adminContent { max-width: none; margin-top: 0; }
+    .riwayat-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 15px; background: white; color: black; }
+    #adminPage select { display: none !important; }
+    .file-gallery img, .file-gallery video { border: 1px solid #ccc; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="bg"></div>
+
+<button class="go-btn" id="goSystemBtn">Masuk Sistem</button>
+<button class="back-btn" id="btnBack">← Kembali</button>
+
+<div class="notification" id="notify"></div>
+
+<div class="page active" id="homePage">
+<h1>Selamat Datang</h1>
+<p>Tekan tombol bawah kanan untuk membuka Sistem Laporan.</p>
+</div>
+<div class="page" id="systemPage">
+<header>Sistem Lapor Masalah</header>
+
+<div class="menu-box" id="btnLaporkan"><div class="menu-title">➤ Laporkan Masalah</div></div>
+<div class="menu-box" id="btnKonsultasi"><div class="menu-title">➤ Konsultasi</div></div>
+<div class="menu-box" id="btnRiwayat"><div class="menu-title">➤ Riwayat Laporan</div></div>
+<div class="menu-box" id="btnAdmin"><div class="menu-title">➤ Login Admin</div></div>
+
+<div id="formLaporan" class="form-container">
+<h3>Laporkan Masalah (Anonim)</h3>
+<div class="form-group"><label for="masalah">Masalah</label>
+<textarea id="masalah" placeholder="Jelaskan masalah secara singkat"></textarea></div>
+
+<div class="form-group"><label for="lokasi">Lokasi</label>
+<input id="lokasi" type="text" placeholder="Contoh: Kelas 10A"></div>
+
+<div class="form-group"><label for="tanggal">Tanggal</label>
+<input id="tanggal" type="date"></div>
+
+<div class="form-group">
+    <label for="filePendukung">File Pendukung (PNG, JPG, MP4)</label>
+    <input id="filePendukung" type="file" accept="image/png, image/jpeg, video/mp4" multiple>
+</div>
+
+<button id="submitLaporan">Kirim</button>
+</div>
+
+<div id="formKonsultasi" class="form-container">
+<h3>Konsultasi</h3>
+<div class="form-group"><label for="namaKonsul">Nama</label>
+<input id="namaKonsul" type="text" placeholder="Nama lengkap"></div>
+
+<div class="form-group"><label for="kelasKonsul">Kelas</label>
+<input id="kelasKonsul" type="text" placeholder="Contoh: 10A"></div>
+
+<div class="form-group"><label for="absenKonsul">Absen</label>
+<input id="absenKonsul" type="number" placeholder="Nomor absen"></div>
+
+<div class="form-group"><label for="tanggalKonsul">Tanggal Konsultasi</label>
+<input id="tanggalKonsul" type="date"></div>
+
+<button id="submitKonsul">Kirim</button>
+</div>
+
+</div>
+
+<div class="page" id="riwayatPage">
+<header>Riwayat Laporan & Konsultasi</header>
+<div id="riwayatList"></div>
+</div>
+
+<div class="page" id="adminPage">
+<header>Panel Admin</header>
+<div id="adminMenu">Logout</div>
+
+<div style="display:flex; justify-content:center; gap:20px; margin-top:15px;">
+<button id="tabLaporan" style="padding:10px 20px; border:none; border-radius:10px; cursor:pointer; background:#4da3ff; color:white;">Laporan Masalah</button>
+
+<button id="tabKonsul" style="padding:10px 20px; border:none; border-radius:10px; cursor:pointer; background:#555; color:white;">Konsultasi</button>
+
+<button id="btnPrintAdmin" style="padding:10px 20px; border:none; border-radius:10px; cursor:pointer; background:#ff5555; color:white; font-weight:bold;">🖨️ Cetak</button>
+</div>
+
+<div id="adminContent" style="margin-top:20px; max-width:900px; margin-left:auto; margin-right:auto;"></div>
+</div>
+
+<div id="modalAdmin">
+<div class="modal-content">
+<h3>Login Admin</h3>
+<input type="text" id="adminUser" placeholder="Username"><br>
+<input type="password" id="adminPass" placeholder="Password"><br>
+<button id="btnLoginAdmin">Login</button>
+</div>
+</div>
+
+<div id="mediaModal">
+  </div>
+
+<script>
+const homePage = document.getElementById("homePage");
+const systemPage = document.getElementById("systemPage");
+const adminPage = document.getElementById("adminPage");
+const riwayatPage = document.getElementById("riwayatPage");
+const goSystemBtn = document.getElementById("goSystemBtn");
+const btnBack = document.getElementById("btnBack");
+const riwayatList = document.getElementById("riwayatList");
+const notify = document.getElementById("notify"); // Elemen notifikasi
+
+let laporanData = [];
+let konsultasiData = [];
+const ADMIN_CREDENTIALS = { user: 'admin', pass: 'admin123' }; // Kredensial Admin
+
+// --- MEDIA MODAL ELEMENTS ---
+const mediaModal = document.getElementById("mediaModal");
+
+// Fungsi untuk membuka modal media
+function openMediaModal(src, type) {
+    let content;
+    if (type === 'image') {
+        content = `<img id="mediaModalContent" src="${src}" style="max-width: 90%; max-height: 90vh;">`;
+    } else if (type === 'video') {
+        content = `<video id="mediaModalContent" src="${src}" controls autoplay style="max-width: 90%; max-height: 90vh;"></video>`;
+    }
+    
+    // Masukkan konten dan tombol close
+    mediaModal.innerHTML = `<span class="close" onclick="mediaModal.style.display='none'">&times;</span>` + content;
+    mediaModal.style.display = "block";
+}
+
+// Menutup modal saat mengklik di luar konten (di area overlay hitam)
+mediaModal.addEventListener('click', (e) => {
+    if (e.target === mediaModal || e.target.classList.contains('close')) {
+        mediaModal.style.display = 'none';
+    }
+});
+
+// --- UTILITY FUNGSI ---
+function showNotification(message) {
+    notify.textContent = message;
+    notify.classList.add('show');
+    setTimeout(() => {
+        notify.classList.remove('show');
+    }, 3000);
+}
+
+// --- FUNGSI LOCAL STORAGE ---
+function loadData() {
+    try {
+        const storedLaporan = localStorage.getItem('laporanData');
+        const storedKonsultasi = localStorage.getItem('konsultasiData');
+
+        if (storedLaporan) laporanData = JSON.parse(storedLaporan);
+        if (storedKonsultasi) konsultasiData = JSON.parse(storedKonsultasi);
+    } catch (e) { console.error("Error loading data:", e); }
+}
+function saveData() {
+    try {
+        localStorage.setItem('laporanData', JSON.stringify(laporanData));
+        localStorage.setItem('konsultasiData', JSON.stringify(konsultasiData));
+    } catch (e) { console.error("Error saving data:", e); }
+}
+loadData();
+
+// === HAPUS OTOMATIS >30 HARI ===
+function hapusLaporanKonsultasiLama() {
+    const now = new Date();
+    const isWithin30Days = (dateString) => (now - new Date(dateString)) / (1000 * 60 * 60 * 24) <= 30;
+    
+    laporanData = laporanData.filter(lap => isWithin30Days(lap.tanggal));
+    konsultasiData = konsultasiData.filter(kon => isWithin30Days(kon.tanggal));
+    saveData();
+}
+hapusLaporanKonsultasiLama();
+
+// --- NAVIGASI DAN UI ---
+goSystemBtn.onclick = () => {
+    homePage.classList.remove("active");
+    systemPage.classList.add("active");
+    goSystemBtn.style.display = "none";
+    btnBack.style.display = "block";
+};
+btnBack.onclick = () => {
+    tutupSemua();
+    if (riwayatPage.classList.contains("active")) {
+        riwayatPage.classList.remove("active");
+        systemPage.classList.add("active");
+        btnBack.style.display = "block";
+    } else if (adminPage.classList.contains("active")) {
+        // Jika dari Admin Page, kembali ke System Page (setelah Logout)
+        adminPage.classList.remove("active");
+        systemPage.classList.add("active");
+        btnBack.style.display = "block"; // Biarkan tombol back tampil
+    } else if (systemPage.classList.contains("active")) {
+        homePage.classList.add("active");
+        systemPage.classList.remove("active");
+        goSystemBtn.style.display = "block";
+        btnBack.style.display = "none";
+    }
+};
+
+// Efek Latar Belakang
+const bg = document.getElementById("bg");
+function createShape() {
+    const s = document.createElement("div");
+    const size = Math.random() * 120 + 40;
+    s.classList.add("shape");
+    if (Math.random()>0.5) s.classList.add("square");
+    s.style.width = size+"px";
+    s.style.height = size+"px";
+    s.style.left = Math.random()*window.innerWidth+"px";
+    s.style.top = Math.random()*window.innerHeight+"px";
+    s.style.background = `hsl(${Math.random()*360},80%,60%)`;
+    bg.appendChild(s);
+    setTimeout(()=>s.remove(),20000);
+}
+setInterval(createShape,400);
+
+const formLaporan = document.getElementById("formLaporan");
+const formKonsultasi = document.getElementById("formKonsultasi");
+function tutupSemua(){ formLaporan.style.display="none"; formKonsultasi.style.display="none"; }
+document.getElementById("btnLaporkan").onclick = ()=>{ tutupSemua(); formLaporan.style.display="block"; }
+document.getElementById("btnKonsultasi").onclick = ()=>{ tutupSemua(); formKonsultasi.style.display="block"; }
+document.getElementById("btnRiwayat").onclick = ()=>{ 
+    systemPage.classList.remove("active"); 
+    riwayatPage.classList.add("active"); 
+    tampilkanRiwayat(); 
+};
+
+// --- DISPLAY FILE (MODIFIKASI: Menambahkan onclick) ---
+function displayFiles(files){
+    if(!files || files.length===0) return "";
+    let html = `<div class="file-gallery">File Pendukung:`;
+    files.forEach(f=>{
+        // Menggunakan ternary operator untuk menentukan jenis file
+        const fileType = f.startsWith("data:image") ? 'image' : 'video';
+        const tag = fileType === 'image' 
+            ? `<img src="${f}" onclick="openMediaModal('${f}', 'image')">`
+            : `<video src="${f}" onclick="openMediaModal('${f}', 'video')"></video>`;
+        html += tag;
+    });
+    html+=`</div>`;
+    return html;
+}
+
+// --- TAMPILKAN RIWAYAT (TANPA TOMBOL HAPUS PENGGUNA) ---
+function tampilkanRiwayat(){
+    riwayatList.innerHTML="";
+    laporanData.forEach((lap,i)=>{
+        riwayatList.innerHTML+=`
+        <div class="riwayat-item">
+            <strong>Laporan #${i+1}</strong><br>
+            Masalah: ${lap.masalah}<br>
+            Lokasi: ${lap.lokasi}<br>
+            Tanggal: ${lap.tanggal}<br>
+            Status: <strong>${lap.status}</strong>
+            ${displayFiles(lap.files)}
+        </div>`;
+    });
+    konsultasiData.forEach((kon,i)=>{
+        riwayatList.innerHTML+=`
+        <div class="riwayat-item">
+            <strong>Konsultasi #${i+1}</strong><br>
+            Nama: ${kon.nama}<br>
+            Kelas: ${kon.kelas}<br>
+            Absen: ${kon.absen}<br>
+            Tanggal: ${kon.tanggal}<br>
+            Status: <strong>${kon.status}</strong>
+        </div>`;
+    });
+    // Menampilkan pesan jika riwayat kosong
+    if (laporanData.length === 0 && konsultasiData.length === 0) {
+        riwayatList.innerHTML = `<p style="text-align:center; color:#78aaff;">Belum ada riwayat laporan atau konsultasi dalam 30 hari terakhir.</p>`;
+    }
+}
+
+// --- FILE READER ---
+function readFileAsDataURL(file){
+    return new Promise(resolve=>{
+        const reader = new FileReader();
+        reader.onload=e=>resolve(e.target.result);
+        reader.readAsDataURL(file);
+    });
+}
+
+// --- SUBMIT LAPORAN (VALIDASI) ---
+document.getElementById("submitLaporan").onclick = async ()=>{
+    const masalah=document.getElementById("masalah").value.trim();
+    const lokasi=document.getElementById("lokasi").value.trim();
+    const tanggal=document.getElementById("tanggal").value;
+    const fileInput=document.getElementById("filePendukung");
+
+    // Pengecekan kolom yang wajib diisi
+    if(!masalah){ 
+        showNotification("⚠️ Masalah wajib diisi.");
+        return; 
+    }
+    if(!lokasi){ 
+        showNotification("⚠️ Lokasi wajib diisi.");
+        return; 
+    }
+    if(!tanggal){ 
+        showNotification("⚠️ Tanggal wajib diisi.");
+        return; 
+    }
+
+    // Maksimal 3 file pendukung
+    if (fileInput.files.length > 3) {
+        showNotification("⚠️ Maksimal 3 file pendukung diperbolehkan.");
+        return;
+    }
+
+    const filesArray=[];
+    for(const f of Array.from(fileInput.files)) filesArray.push(await readFileAsDataURL(f));
+
+    laporanData.push({masalah, lokasi, tanggal, status:"Pending", files:filesArray});
+    saveData();
+
+    // Reset formulir
+    document.getElementById("masalah").value="";
+    document.getElementById("lokasi").value="";
+    document.getElementById("tanggal").value="";
+    fileInput.value=null;
+
+    showNotification("✅ Laporan masalah berhasil terkirim!");
+    tutupSemua();
+}
+
+// --- SUBMIT KONSULTASI (VALIDASI) ---
+document.getElementById("submitKonsul").onclick = ()=>{
+    const nama=document.getElementById("namaKonsul").value.trim();
+    const kelas=document.getElementById("kelasKonsul").value.trim();
+    const absen=document.getElementById("absenKonsul").value.trim();
+    const tanggal=document.getElementById("tanggalKonsul").value;
+
+    // Pengecekan kolom yang wajib diisi
+    if(!nama){ 
+        showNotification("⚠️ Nama wajib diisi.");
+        return; 
+    }
+    if(!kelas){ 
+        showNotification("⚠️ Kelas wajib diisi.");
+        return; 
+    }
+    if(!absen){ 
+        showNotification("⚠️ Absen wajib diisi.");
+        return; 
+    }
+    if(!tanggal){ 
+        showNotification("⚠️ Tanggal Konsultasi wajib diisi.");
+        return; 
+    }
+
+    // Pengecekan Absen harus berupa angka
+    if (isNaN(parseInt(absen)) || parseInt(absen) <= 0) {
+        showNotification("⚠️ Nomor absen harus berupa angka positif.");
+        return;
+    }
+
+    konsultasiData.push({nama, kelas, absen, tanggal, status:"Pending"});
+    saveData();
+
+    // Reset formulir
+    document.getElementById("namaKonsul").value="";
+    document.getElementById("kelasKonsul").value="";
+    document.getElementById("absenKonsul").value="";
+    document.getElementById("tanggalKonsul").value="";
+
+    showNotification("✅ Permintaan konsultasi berhasil terkirim!");
+    tutupSemua();
+}
+
+// === FUNGSI HAPUS (Hanya digunakan di Admin) ===
+function hapusLaporan(index){
+    if(confirm("Yakin ingin menghapus laporan ini?")){
+        laporanData.splice(index,1);
+        saveData();
+    }
+}
+function hapusKonsul(index){
+    if(confirm("Yakin ingin menghapus konsultasi ini?")){
+        konsultasiData.splice(index,1);
+        saveData();
+    }
+}
+
+// --- ADMIN ---
+const modalAdmin = document.getElementById("modalAdmin");
+const btnAdmin = document.getElementById("btnAdmin");
+const btnLoginAdmin = document.getElementById("btnLoginAdmin");
+const adminUser = document.getElementById("adminUser");
+const adminPass = document.getElementById("adminPass");
+const adminContent = document.getElementById("adminContent");
+const tabLaporan = document.getElementById("tabLaporan");
+const tabKonsul = document.getElementById("tabKonsul");
+const btnPrintAdmin = document.getElementById("btnPrintAdmin");
+const adminMenu = document.getElementById("adminMenu");
+
+// Sembunyikan tombol kembali saat mencoba Login Admin
+btnAdmin.onclick = ()=>{
+    modalAdmin.style.display="flex"; 
+    btnBack.style.display = "none";
+} 
+
+// Logika Login Admin
+btnLoginAdmin.onclick = ()=>{
+    // Menggunakan perbandingan dari variabel konstanta
+    if(adminUser.value===ADMIN_CREDENTIALS.user && adminPass.value===ADMIN_CREDENTIALS.pass){
+        modalAdmin.style.display="none";
+        systemPage.classList.remove("active");
+        adminPage.classList.add("active");
+        btnBack.style.display = "none"; 
+        
+        // Membersihkan input
+        adminUser.value = "";
+        adminPass.value = "";
+
+        tampilkanAdminLaporan();
+        showNotification("🔑 Login Admin berhasil!");
+
+    } else {
+        showNotification("❌ Username/Password salah!");
+        adminPass.value = ""; // Membersihkan hanya password
+    }
+};
+
+// Logika Logout Admin
+adminMenu.onclick=()=>{
+    adminPage.classList.remove("active");
+    systemPage.classList.add("active");
+    btnBack.style.display = "block";
+    showNotification("🚪 Berhasil Logout.");
+};
+
+// --- ADMIN DISPLAY ---
+function tampilkanAdminLaporan(){
+    tabLaporan.style.background="#4da3ff";
+    tabKonsul.style.background="#555";
+    let html="";
+    laporanData.forEach((lap,i)=>{
+        html+=`
+        <div class="riwayat-item">
+            <strong>Laporan #${i+1}</strong><br>
+            Masalah: ${lap.masalah}<br>
+            Lokasi: ${lap.lokasi}<br>
+            Tanggal: ${lap.tanggal}<br>
+            <label>Status:</label>
+            <select onchange="laporanData[${i}].status=this.value; saveData(); tampilkanAdminLaporan();">
+                <option ${lap.status==="Pending"?"selected":""}>Pending</option>
+                <option ${lap.status==="Diproses"?"selected":""}>Diproses</option>
+                <option ${lap.status==="Selesai"?"selected":""}>Selesai</option>
+            </select>
+            ${displayFiles(lap.files)}
+            <button onclick="hapusLaporan(${i}); tampilkanAdminLaporan();" style="margin-top:5px;background:red;color:white;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;">Hapus</button>
+        </div>`;
+    });
+    adminContent.innerHTML=html;
+    // Menampilkan pesan jika tidak ada laporan
+    if (laporanData.length === 0) {
+        adminContent.innerHTML = `<p style="text-align:center; color:#78aaff;">Tidak ada laporan masalah yang tertunda.</p>`;
+    }
+}
+function tampilkanAdminKonsul(){
+    tabKonsul.style.background="#4da3ff";
+    tabLaporan.style.background="#555";
+    let html="";
+    konsultasiData.forEach((kon,i)=>{
+        html+=`
+        <div class="riwayat-item">
+            <strong>Konsultasi #${i+1}</strong><br>
+            Nama: ${kon.nama}<br>
+            Kelas: ${kon.kelas}<br>
+            Absen: ${kon.absen}<br>
+            Tanggal: ${kon.tanggal}<br>
+            <label>Status:</label>
+            <select onchange="konsultasiData[${i}].status=this.value; saveData(); tampilkanAdminKonsul();">
+                <option ${kon.status==="Pending"?"selected":""}>Pending</option>
+                <option ${kon.status==="Diproses"?"selected":""}>Diproses</option>
+                <option ${kon.status==="Selesai"?"selected":""}>Selesai</option>
+            </select>
+            <button onclick="hapusKonsul(${i}); tampilkanAdminKonsul();" style="margin-top:5px;background:red;color:white;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;">Hapus</button>
+        </div>`;
+    });
+    adminContent.innerHTML=html;
+    // Menampilkan pesan jika tidak ada konsultasi
+    if (konsultasiData.length === 0) {
+        adminContent.innerHTML = `<p style="text-align:center; color:#78aaff;">Tidak ada permintaan konsultasi yang tertunda.</p>`;
+    }
+}
+tabLaporan.onclick = tampilkanAdminLaporan;
+tabKonsul.onclick = tampilkanAdminKonsul;
+btnPrintAdmin.onclick = ()=>window.print();
+
+</script>
+</body>
+</html>
