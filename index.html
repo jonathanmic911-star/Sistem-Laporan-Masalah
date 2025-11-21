@@ -192,6 +192,22 @@ button:hover{
     cursor: pointer;
 }
 
+.logo {
+    width: 100px;        /* ukuran kotak logo */
+    height: 100px;
+    display: center;
+    justify-content: center;
+    align-items: center;
+}
+
+.logo img {
+    width: 100%;        /* biar ngikutin ukuran div */
+    height: 100%;
+    object-fit: cover;  /* biar rapih */
+    border-radius: 50%; /* bulatkan logo, kalau ga mau bulat tinggal hapus */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2); /* efek glow tipis */
+}
+
 /* Tombol Tab Admin & Cetak */
 #adminPage button {
     transition: all 0.3s ease;
@@ -253,8 +269,9 @@ button:hover{
 <div class="notification" id="notify"></div>
 
 <div class="page active" id="homePage">
-<h1>Selamat Datang</h1>
-<p>Tekan tombol bawah kanan untuk membuka Sistem Laporan.</p>
+<img src="https://c.termai.cc/i94/pR65b.png" class="logo">
+<h1>Sistem Laporan Masalah Sekolah</h1>
+<p>Dibuat Oleh Jonathan Dan Dika (Kelompok 9 Smansaba)</p>
 </div>
 <div class="page" id="systemPage">
 <header>Sistem Lapor Masalah</header>
